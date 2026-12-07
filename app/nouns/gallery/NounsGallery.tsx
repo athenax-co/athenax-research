@@ -12,7 +12,6 @@ import { cn } from "@/lib/utils";
 import {
   GALLERY_EVENTS,
   IMAGE_BASE,
-  NOUNS_PHOTO_HIGHLIGHTS,
   NOUNS_PHOTOS,
   NOUNS_VIDEOS,
   type GalleryEventSlug,
@@ -26,6 +25,32 @@ const TITLE_ACCENT = "in the Wild";
 const EVENTS_HREF = "https://luma.com/nounsdao";
 
 const EVENT_SLUGS = GALLERY_EVENTS.map((e) => e.slug);
+
+const FILM_PER_EVENT = 12;
+
+// An event's highlights, or an even spread of its photos when none are marked.
+function filmPicks(place: string): GallerySlide[] {
+  const photos = NOUNS_PHOTOS.filter((p) => p.place === place);
+  const highlights = photos.filter((p) => p.highlight);
+  if (highlights.length) return highlights;
+  const count = Math.min(FILM_PER_EVENT, photos.length);
+  return Array.from({ length: count }, (_, i) => photos[Math.floor((i * photos.length) / count)]);
+}
+
+// Fixed-seed shuffle, so server and client render the same order.
+function shuffle<T>(items: T[]): T[] {
+  const out = [...items];
+  let seed = 7;
+  for (let i = out.length - 1; i > 0; i--) {
+    seed = (seed * 16807) % 2147483647;
+    const j = seed % (i + 1);
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+const FILM_BY_EVENT = new Map(GALLERY_EVENTS.map((e) => [e.slug, shuffle(filmPicks(e.place))]));
+const FILM_ALL = shuffle(GALLERY_EVENTS.flatMap((e) => filmPicks(e.place)));
 
 const SWIPE_THRESHOLD = 50;
 const CLICK_SLOP = 8;
@@ -86,10 +111,8 @@ export default function NounsGallery() {
     setPhoto(null);
     setVideo(null);
   };
-  const openFromFilm = (p: GallerySlide) => {
-    setEventSlug(null);
-    setPhoto(NOUNS_PHOTOS.indexOf(p) + 1);
-  };
+  const film = (event && FILM_BY_EVENT.get(event.slug)) || FILM_ALL;
+  const openFromFilm = (p: GallerySlide) => setPhoto(slides.indexOf(p) + 1);
 
   return (
     <article className="bg-cream text-ink" aria-labelledby={headingId}>
@@ -122,7 +145,7 @@ export default function NounsGallery() {
         </div>
       </header>
 
-      <Filmstrip onOpen={openFromFilm} />
+      <Filmstrip key={event?.slug ?? "all"} photos={film} onOpen={openFromFilm} />
 
       {videos.length > 0 && (
         <section className="page-wrap pt-19 max-sm:pt-7" aria-labelledby={`${headingId}-videos`}>
@@ -410,7 +433,7 @@ function FilterPill({ label, active, onClick }: { label: string; active: boolean
   );
 }
 
-function Filmstrip({ onOpen }: { onOpen: (p: GallerySlide) => void }) {
+function Filmstrip({ photos, onOpen }: { photos: GallerySlide[]; onOpen: (p: GallerySlide) => void }) {
   return (
     <section
       className="group overflow-hidden border-y-2 border-ink bg-white py-4.5 max-sm:border-0 max-sm:bg-transparent max-sm:pt-1 max-sm:pb-2"
@@ -428,7 +451,7 @@ function Filmstrip({ onOpen }: { onOpen: (p: GallerySlide) => void }) {
         )}
       >
         {[0, 1].map((copy) =>
-          NOUNS_PHOTO_HIGHLIGHTS.map((s, i) => (
+          photos.map((s, i) => (
             <button
               key={`${copy}-${s.file}`}
               type="button"

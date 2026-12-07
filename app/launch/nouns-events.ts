@@ -11,12 +11,26 @@ export const IMAGE_BASE = "https://admin-athenax.mypinx.store/nouns-images";
 
 export const COMMUNITY_KICKOFF = "Community Kickoff · The Spot";
 
-export const GALLERY_EVENTS = [{ slug: "community-kickoff", label: "Community Kickoff", place: COMMUNITY_KICKOFF }] as const;
+export const NOUNS_HOUSE_BANGKOK = "Nouns House · Bangkok";
+
+export const GALLERY_EVENTS = [
+  { slug: "community-kickoff", label: "Community Kickoff", place: COMMUNITY_KICKOFF },
+  { slug: "nouns-house-bangkok", label: "Nouns House Bangkok", place: NOUNS_HOUSE_BANGKOK },
+] as const;
 
 export type GalleryEventSlug = (typeof GALLERY_EVENTS)[number]["slug"];
 
 const KICKOFF_ALT = "Guests at the Community Kickoff at The Spot";
 const STANDEE_ALT = "Table sign at the Community Kickoff at The Spot";
+const BANGKOK_ALT = "Guests at Nouns House in Bangkok";
+
+// File names in nouns-images/Nouns_House_in_Bangkok/ (gaps are photos removed in cleanup)
+const BANGKOK_FILES = [
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+  42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 55, 56, 57, 58, 59, 60, 61, 63, 64, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 78, 79, 81, 82, 83,
+  84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117,
+  118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 133, 135, 136, 138, 140, 141, 143,
+];
 
 export const NOUNS_PHOTOS: GallerySlide[] = [
   { file: "Robinhood_Chain_Community/20261006-7", alt: KICKOFF_ALT, place: COMMUNITY_KICKOFF },
@@ -90,6 +104,7 @@ export const NOUNS_PHOTOS: GallerySlide[] = [
   { file: "Robinhood_Chain_Community/Standees/20260919-b-4", alt: STANDEE_ALT, place: COMMUNITY_KICKOFF },
   { file: "Robinhood_Chain_Community/Standees/20260919-b-5", alt: STANDEE_ALT, place: COMMUNITY_KICKOFF },
   { file: "Robinhood_Chain_Community/Standees/20260919-b-6", alt: STANDEE_ALT, place: COMMUNITY_KICKOFF },
+  ...BANGKOK_FILES.map((n) => ({ file: `Nouns_House_in_Bangkok/${n}`, alt: BANGKOK_ALT, place: NOUNS_HOUSE_BANGKOK })),
 ];
 
 export const NOUNS_PHOTO_HIGHLIGHTS = NOUNS_PHOTOS.filter((p) => p.highlight);
